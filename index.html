@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математика с Фоксиком</title>
+<script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:#FFF9F0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+}
+
+/* Паттерн из математических символов */
+@keyframes patternDrift{
+  0%{background-position:0 0}
+  100%{background-position:120px 120px}
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='10' y='30' font-size='18' fill='%23FF6B35' opacity='0.14' font-family='Arial'%3E%2B%3C/text%3E%3Ctext x='60' y='20' font-size='14' fill='%23FF6B35' opacity='0.12' font-family='Arial'%3E%C3%B7%3C/text%3E%3Ctext x='90' y='55' font-size='20' fill='%23FF6B35' opacity='0.14' font-family='Arial'%3E%C3%97%3C/text%3E%3Ctext x='20' y='75' font-size='16' fill='%23FF6B35' opacity='0.10' font-family='Arial'%3E%E2%88%92%3C/text%3E%3Ctext x='70' y='90' font-size='22' fill='%23FF6B35' opacity='0.13' font-family='Arial'%3E%2B%3C/text%3E%3Ctext x='40' y='110' font-size='15' fill='%23FF6B35' opacity='0.14' font-family='Arial'%3E%C3%97%3C/text%3E%3Ctext x='5' y='100' font-size='12' fill='%23FF6B35' opacity='0.10' font-family='Arial'%3E%3D%3C/text%3E%3Ctext x='95' y='110' font-size='16' fill='%23FF6B35' opacity='0.12' font-family='Arial'%3E%C3%B7%3C/text%3E%3C/svg%3E");
+  background-repeat:repeat;
+  background-size:120px 120px;
+  animation:patternDrift 20s linear infinite;
+  z-index:0;
+  pointer-events:none;
+}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:460px;padding:16px}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block}
+
+/* CARD — тёплый кремовый фон, цветная обводка */
+.card{
+  background:#FEF3EC;
+  border:3px solid #B85C2A;
+  border-radius:24px;
+  padding:24px 20px;
+}
+
+/* ── START ── */
+.start-title{
+  font-family:'Baloo 2',cursive;
+  font-size:36px;font-weight:800;color:#FF6B35;
+  text-align:center;line-height:1.1;margin-bottom:4px;
+}
+.start-sub{text-align:center;font-size:14px;color:#888;margin-bottom:12px}
+
+.fox-wrap{
+  display:flex;justify-content:center;align-items:flex-end;
+  position:relative;margin:0 0 16px;
+}
+.fox-wrap dotlottie-player{
+  filter:drop-shadow(0 6px 14px rgba(200,100,50,.18));
+}
+
+/* TICKER */
+.ticker-wrap{
+  overflow:hidden;
+  background:#FF6B35;
+  border:2px solid #C94A1A;
+  border-radius:10px;
+  margin:0 0 14px;
+  height:34px;
+  display:flex;
+  align-items:center;
+}
+.ticker-track{
+  display:flex;
+  white-space:nowrap;
+  will-change:transform;
+}
+.ticker{
+  display:inline-block;
+  white-space:nowrap;
+  font-family:'Baloo 2',cursive;
+  font-size:15px;font-weight:600;
+  color:white;
+  padding-right:80px;
+  flex-shrink:0;
+}
+
+/* Уровни */
+.level-label{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;text-align:center}
+.level-row{display:flex;gap:8px;margin-bottom:16px}
+.lvl{
+  flex:1;padding:10px 4px;
+  border:2px solid #E8B090;
+  border-radius:12px;
+  font-family:'Baloo 2',cursive;font-size:14px;
+  cursor:pointer;background:#FFF3E0;color:#1a1a1a;
+  transition:transform .1s;line-height:1.1;
+}
+.lvl small{display:block;font-size:10px;opacity:.7;line-height:1.1}
+.lvl.sel{background:#FF6B35;color:#fff;border-color:#C94A1A}
+.lvl:active{transform:translate(1px,1px)}
+
+/* Кнопка ИГРАТЬ */
+.start-btn{
+  display:block;width:100%;padding:16px;
+  background:#FF6B35;color:#fff;
+  border:2px solid #C94A1A;
+  border-radius:16px;
+  font-family:'Baloo 2',cursive;font-size:22px;font-weight:700;
+  cursor:pointer;text-align:center;
+  transition:transform .1s,filter .1s;
+}
+.start-btn:hover{filter:brightness(1.06)}
+.start-btn:active{transform:translate(1px,1px)}
+
+/* ── GAME ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.q-count{font-family:'Baloo 2',cursive;font-size:15px;color:#555;min-width:56px;text-align:center}
+.prog-wrap{
+  flex:1;height:14px;background:#EDD8C8;
+  border:1.5px solid #E8B090;border-radius:8px;overflow:hidden;margin:0 10px;
+}
+.prog-fill{height:100%;background:#FF6B35;border-radius:8px;transition:width .5s cubic-bezier(0.4,0,0.2,1)}
+.score-chip{
+  background:#FFD60A;border:2px solid #C9A200;
+  border-radius:20px;padding:3px 12px;
+  font-family:'Baloo 2',cursive;font-size:16px;font-weight:700;
+}
+
+.game-layout{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.char-side{flex-shrink:0;width:120px;position:relative;overflow:visible}
+
+/* Реакции лисёнка */
+@keyframes fJump{
+  0%{transform:translateY(0) scale(1)}
+  30%{transform:translateY(-26px) scale(1.07)}
+  60%{transform:translateY(-18px) scale(1.04)}
+  100%{transform:translateY(0) scale(1)}
+}
+@keyframes fShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-9px) rotate(-4deg)}
+  40%{transform:translateX(9px) rotate(4deg)}
+  60%{transform:translateX(-7px) rotate(-3deg)}
+  80%{transform:translateX(7px) rotate(3deg)}
+}
+@keyframes fBob{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+.fox-anim{animation:fBob 2.2s ease-in-out infinite}
+.fox-anim.jump{animation:fJump .65s ease}
+.fox-anim.shake{animation:fShake .5s ease}
+
+/* Фейерверк */
+@keyframes fwExplode{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+}
+.firework{
+  position:absolute;width:7px;height:7px;
+  border-radius:50%;pointer-events:none;
+  animation:fwExplode .7s ease-out forwards;
+}
+
+/* Окошко с вопросом */
+.q-side{flex:1}
+.q-box{
+  background:#FF6B35;
+  border:2px solid #C94A1A;
+  border-radius:20px;
+  padding:20px 14px;text-align:center;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  min-height:90px;
+}
+.q-box::before{
+  content:'';position:absolute;left:-13px;bottom:20px;
+  border:7px solid transparent;border-right-color:#C94A1A;
+}
+.q-box::after{
+  content:'';position:absolute;left:-9px;bottom:21px;
+  border:6px solid transparent;border-right-color:#FF6B35;
+}
+.q-text{
+  font-family:'Baloo 2',cursive;font-size:32px;font-weight:700;
+  color:#fff;line-height:1;
+}
+
+/* Кнопки ответов */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  padding:14px 8px;
+  background:#FFFAF5;
+  border:2px solid #E8C4A8;
+  border-radius:16px;
+  font-family:'Baloo 2',cursive;font-size:26px;font-weight:800;
+  cursor:pointer;color:#1a1a1a;
+  transition:transform .1s,background .15s;
+}
+.opt:hover:not(:disabled){background:#FFF3E0;transform:translateY(-2px)}
+.opt:active:not(:disabled){transform:translate(1px,1px)}
+.opt.ok{background:#4CAF50;color:#fff;border-color:#2E7D32}
+.opt.no{background:#F44336;color:#fff;border-color:#B71C1C}
+.opt:disabled{cursor:default}
+
+/* Летящий +⭐ */
+.floater{
+  position:fixed;
+  font-family:'Baloo 2',cursive;font-size:26px;color:#FF6B35;
+  pointer-events:none;z-index:999;
+  animation:floatUp .9s ease forwards;
+}
+@keyframes floatUp{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-70px) scale(1.4)}
+}
+
+/* ── RESULT ── */
+.res-char{display:flex;justify-content:center;margin-bottom:4px}
+.res-title{
+  font-family:'Baloo 2',cursive;font-size:32px;font-weight:700;
+  text-align:center;margin-bottom:4px;
+}
+.res-stars{
+  text-align:center;margin-bottom:12px;
+  display:flex;justify-content:center;flex-wrap:nowrap;
+}
+.res-stars span{font-size:26px;flex-shrink:0;margin:0 -1px;line-height:1}
+.res-score{
+  background:#FFF3E0;border:2px solid #E8C4A8;
+  border-radius:14px;padding:12px;margin-bottom:12px;text-align:center;
+}
+.res-big{font-family:'Baloo 2',cursive;font-size:48px;font-weight:800;color:#FF6B35;line-height:1}
+.res-lbl{font-size:13px;color:#888;font-weight:600}
+.res-badge{
+  display:block;text-align:center;
+  padding:12px 24px;
+  border:2px solid #E8B090;border-radius:40px;
+  font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;
+  margin-bottom:14px;
+  letter-spacing:0.3px;
+}
+.again{
+  display:block;width:100%;padding:14px;
+  background:#FF6B35;color:#fff;
+  border:2px solid #C94A1A;border-radius:16px;
+  font-family:'Baloo 2',cursive;font-size:20px;font-weight:700;
+  cursor:pointer;text-align:center;
+  transition:transform .1s,filter .1s;
+}
+.again:hover{filter:brightness(1.06)}
+.again:active{transform:translate(1px,1px)}
+
+@media(max-width:400px){
+  .q-text{font-size:26px}.opt{font-size:22px;padding:12px 6px}.start-title{font-size:28px}
+}
+
+/* ── EMOJI ANIMATIONS ── */
+
+/* Звезда в счётчике — пульсирует */
+@keyframes starPulse {
+  0%,100% { transform: scale(1) rotate(0deg); }
+  25%      { transform: scale(1.3) rotate(-8deg); }
+  75%      { transform: scale(1.2) rotate(8deg); }
+}
+.score-chip .star-ico {
+  display: inline-block;
+  animation: starPulse 2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Звёзды на финале — появляются по очереди */
+@keyframes starAppear {
+  0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
+  60%  { transform: scale(1.3) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.res-stars span {
+  display: inline-block;
+  opacity: 0;
+  animation: starAppear 0.4s ease forwards;
+}
+
+/* Трофей на финале — подпрыгивает и сияет */
+@keyframes trophyPulse {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.18); }
+}
+@keyframes trophyGlow {
+  0%,100% { filter: drop-shadow(0 0 2px rgba(255,215,0,0)); }
+  50%     { filter: drop-shadow(0 0 14px rgba(255,215,0,0.8)); }
+}
+.badge-ico {
+  display: inline-block;
+  animation: trophyPulse 1.8s ease-in-out infinite,
+             trophyGlow 1.8s ease-in-out infinite;
+}
+
+/* +⭐ при правильном ответе — мигающая звезда в кнопке */
+@keyframes optStarFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(255,215,0,0.7); }
+  50%  { box-shadow: 0 0 0 8px rgba(255,215,0,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+}
+.opt.ok { animation: optStarFlash 0.6s ease; }
+
+/* ── QUESTION FADE ── */
+@keyframes qFadeIn {
+  0%   { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.q-box { animation: qFadeIn 0.25s ease; }
+.opts  { animation: qFadeIn 0.3s ease 0.05s both; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ START ══ -->
+  <div class="screen active card" id="s-start">
+    <p class="start-title">Математика<br>с Фоксиком</p>
+    <p class="start-sub">Помоги лисёнку решить примеры!</p>
+
+    <div class="fox-wrap">
+      <dotlottie-player
+        id="fox-start"
+        src="https://assets-v2.lottiefiles.com/a/13151f44-2685-11ef-8bdd-27b94968ce47/mxFtNdCNCq.lottie"
+        autoplay loop
+        style="width:200px;height:200px">
+      </dotlottie-player>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="ticker-track">
+        <div class="ticker" id="ticker"></div>
+        <div class="ticker" id="ticker-clone"></div>
+      </div>
+    </div>
+
+    <p class="level-label">Выбери уровень</p>
+    <div class="level-row">
+      <button class="lvl sel" onclick="pickLevel(0,this)">Лёгкий<small>Складывай и вычитай</small></button>
+      <button class="lvl"     onclick="pickLevel(1,this)">Средний<small>Умножай и дели</small></button>
+      <button class="lvl"     onclick="pickLevel(2,this)">Сложный<small>Сделай все действия сразу</small></button>
+    </div>
+    <button class="start-btn" onclick="startGame()">ИГРАТЬ</button>
+  </div>
+
+  <!-- ══ GAME ══ -->
+  <div class="screen card" id="s-game">
+    <div class="top-bar">
+      <span class="q-count" id="qcount">1 / 10</span>
+      <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+      <span class="score-chip"><span class="star-ico">⭐</span> <span id="sc">0</span></span>
+    </div>
+
+    <div class="game-layout">
+      <div class="char-side">
+        <div class="fox-anim" id="fox-anim">
+          <dotlottie-player
+            src="https://lottie.host/5cdfba9c-5e48-4ad1-83ba-984c640c80f8/DRggnBZQMM.lottie"
+            autoplay loop
+            style="width:120px;height:120px">
+          </dotlottie-player>
+        </div>
+      </div>
+      <div class="q-side">
+        <div class="q-box">
+          <div class="q-text" id="qtext">3 + 4 = ?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="opts" id="opts"></div>
+  </div>
+
+  <!-- ══ RESULT ══ -->
+  <div class="screen card" id="s-result">
+    <div class="res-char">
+      <dotlottie-player
+        src="https://assets-v2.lottiefiles.com/a/13151f44-2685-11ef-8bdd-27b94968ce47/mxFtNdCNCq.lottie"
+        autoplay loop
+        style="width:160px;height:160px">
+      </dotlottie-player>
+    </div>
+    <p class="res-title" id="res-title">Молодец!</p>
+    <div class="res-stars" id="res-stars"></div>
+    <div class="res-score">
+      <div class="res-big" id="res-pct">80%</div>
+      <div class="res-lbl" id="res-lbl">правильных ответов</div>
+    </div>
+    <div class="res-badge" id="res-badge" style="background:#FFD60A">Чемпион!</div>
+    <button class="again" onclick="reset()">ИГРАТЬ СНОВА</button>
+  </div>
+
+</div>
+<canvas id="cvs" style="position:fixed;inset:0;pointer-events:none;z-index:998"></canvas>
+
+<script>
+const FOX_COLORS=['#FF6B35','#FFD60A','#4CAF50','#2196F3','#9C27B0','#FF4081','#00BCD4'];
+const EMOJIS=['🍎','🌟','🐸','🍕','🚀','🦋','🎈','🌈','🍦','🐢','🎵','🌸'];
+const LEVELS=[{ops:['+','-']},{ops:['\u00d7','\u00f7']},{ops:['+','-','\u00d7','\u00f7']}];
+const GOOD=['Верно!','Отлично!','Молодец!','Точно!','Супер!'];
+const BAD=['Не то','Почти!','Попробуй ещё','Ой-ой!'];
+
+let level=0,qs=[],qi=0,score=0,correct=0;
+const TOTAL=10;
+
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function floater(txt,btn){
+  const r=btn.getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className='floater';el.textContent=txt;
+  el.style.left=(r.left+r.width/2-20)+'px';
+  el.style.top=(r.top-10)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),950);
+}
+
+// Фейерверк
+function launchFireworks(){
+  const wrap=document.querySelector('.char-side');
+  if(!wrap)return;
+  const cx=wrap.offsetWidth/2, cy=wrap.offsetHeight/2;
+  for(let i=0;i<16;i++){
+    const el=document.createElement('div');
+    el.className='firework';
+    const angle=(i/16)*Math.PI*2;
+    const dist=38+Math.random()*28;
+    el.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    el.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+    el.style.background=FOX_COLORS[i%FOX_COLORS.length];
+    el.style.left=cx+'px';el.style.top=cy+'px';
+    wrap.appendChild(el);
+    setTimeout(()=>el.remove(),750);
+  }
+}
+
+// Реакции
+function foxJump(){
+  const el=document.getElementById('fox-anim');
+  el.classList.remove('jump','shake');void el.offsetWidth;
+  el.classList.add('jump');launchFireworks();
+  setTimeout(()=>el.classList.remove('jump'),700);
+}
+function foxShake(){
+  const el=document.getElementById('fox-anim');
+  el.classList.remove('jump','shake');void el.offsetWidth;
+  el.classList.add('shake');
+  setTimeout(()=>el.classList.remove('shake'),550);
+}
+
+// Вопросы
+function genQ(lvl){
+  const op=pick(LEVELS[lvl].ops);
+  let a,b,ans,text;
+  if(op==='+'){a=rnd(1,15);b=rnd(1,15);ans=a+b;text=a+' + '+b+' = ?'}
+  else if(op==='-'){a=rnd(2,20);b=rnd(1,a);ans=a-b;text=a+' \u2212 '+b+' = ?'}
+  else if(op==='\u00d7'){a=rnd(2,9);b=rnd(2,9);ans=a*b;text=a+' \u00d7 '+b+' = ?'}
+  else{b=rnd(2,9);ans=rnd(2,9);a=b*ans;text=a+' \u00f7 '+b+' = ?'}
+  const opts=new Set([ans]);
+  let t=0;
+  while(opts.size<4&&t++<80){
+    const d=rnd(1,Math.max(3,Math.round(ans*.35)))*(Math.random()>.5?1:-1);
+    const w=ans+d;if(w>0&&w!==ans)opts.add(w);
+  }
+  return{text,answer:ans,options:shuffle([...opts])};
+}
+
+function pickLevel(i,btn){
+  level=i;
+  document.querySelectorAll('.lvl').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function startGame(){
+  qs=Array.from({length:TOTAL},()=>genQ(level));
+  qi=0;score=0;correct=0;
+  show('s-game');renderQ();
+}
+function renderQ(){
+  const q=qs[qi];
+  document.getElementById('qcount').textContent=(qi+1)+' / '+TOTAL;
+  document.getElementById('prog').style.width=((qi/TOTAL)*100)+'%';
+  document.getElementById('sc').textContent=score;
+  document.getElementById('qtext').textContent=q.text;
+  const qb=document.querySelector('.q-box');
+  const og=document.getElementById('opts');
+  qb.style.animation='none';og.style.animation='none';
+  void qb.offsetWidth;
+  qb.style.animation='';og.style.animation='';
+  const grid=document.getElementById('opts');
+  grid.innerHTML='';
+  q.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='opt';btn.textContent=opt;
+    btn.onclick=()=>check(opt,btn);
+    grid.appendChild(btn);
+  });
+}
+function check(chosen,btn){
+  const q=qs[qi];
+  const ok=chosen===q.answer;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(ok){
+    btn.classList.add('ok');score++;correct++;
+    foxJump();floater('+\u2b50',btn);
+  } else {
+    btn.classList.add('no');
+    document.querySelectorAll('.opt').forEach(b=>{if(Number(b.textContent)===q.answer)b.classList.add('ok')});
+    foxShake();
+  }
+  setTimeout(()=>{qi++;qi<TOTAL?renderQ():result();},950);
+}
+function result(){
+  const pct=Math.round(correct/TOTAL*100);
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-lbl').textContent='правильно: '+correct+' из '+TOTAL;
+  let stars,title,badge,bg;
+  if(pct>=90){stars='⭐'.repeat(correct);title='Фантастика!';badge='🏆 Чемпион математики!';bg='#FFD60A';setTimeout(confetti,200)}
+  else if(pct>=60){stars='⭐'.repeat(correct);title='Молодец!';badge='🎖 Юный математик';bg='#C8E6C9'}
+  else{stars='⭐'.repeat(correct);title='Тренируемся!';badge='📚 Ещё немного — и получится!';bg='#FFF9C4'}
+  const se=document.getElementById('res-stars');
+  se.innerHTML='';
+  for(let i=0;i<correct;i++){
+    const s=document.createElement('span');
+    s.textContent='⭐';
+    s.style.animationDelay=(i*0.08)+'s';
+    se.appendChild(s);
+  }
+  document.getElementById('res-title').textContent=title;
+  const b=document.getElementById('res-badge');
+  const ico=badge.match(/[\u{1F000}-\u{1FFFF}]|[\u2600-\u27FF]/gu);
+  const txt=badge.replace(/[\u{1F000}-\u{1FFFF}]|[\u2600-\u27FF]/gu,'').trim();
+  if(ico&&ico.length){
+    b.innerHTML='<span class="badge-ico">'+ico[0]+'</span> '+txt;
+  } else {
+    b.textContent=badge;
+  }
+  b.style.background=bg;
+  show('s-result');
+}
+function reset(){stopConfetti();show('s-start')}
+
+// Конфетти
+const cvs=document.getElementById('cvs');
+const ctx=cvs.getContext('2d');
+let pieces=[],raf=null;
+function confetti(){
+  cvs.width=innerWidth;cvs.height=innerHeight;
+  pieces=Array.from({length:90},()=>({
+    x:Math.random()*cvs.width,y:-20,r:rnd(6,14),
+    color:pick(FOX_COLORS),speed:2+Math.random()*3,
+    vx:(Math.random()-.5)*3,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.2
+  }));
+  animConfetti();
+}
+function animConfetti(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  pieces.forEach(p=>{
+    p.y+=p.speed;p.x+=p.vx;p.angle+=p.spin;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+    ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.5);
+    ctx.restore();
+  });
+  pieces=pieces.filter(p=>p.y<cvs.height+30);
+  if(pieces.length>0)raf=requestAnimationFrame(animConfetti);else stopConfetti();
+}
+function stopConfetti(){if(raf){cancelAnimationFrame(raf);raf=null}ctx.clearRect(0,0,cvs.width,cvs.height);pieces=[]}
+
+// Тикер
+const TICKER_MSGS=[
+  'Привет! Я Фоксик - твой помощник в математике',
+  'Выбери уровень и нажми «Играть»',
+  'Реши 10 примеров и получи звезды',
+  'Тренируйся каждый день и станешь чемпионом!'
+];
+const tickerEl=document.getElementById('ticker');
+const tickerClone=document.getElementById('ticker-clone');
+const tickerTrack=document.getElementById('ticker-track');
+const tickerText=TICKER_MSGS.join('   \u2022   ');
+if(tickerEl)tickerEl.textContent=tickerText;
+if(tickerClone)tickerClone.textContent=tickerText;
+
+document.fonts.ready.then(()=>{
+  let x=0;const speed=0.6;
+  function tickerLoop(){
+    if(!tickerEl)return;
+    const unit=tickerEl.offsetWidth+80;
+    x-=speed;if(x<=-unit)x+=unit;
+    tickerTrack.style.transform='translateX('+x.toFixed(2)+'px)';
+    requestAnimationFrame(tickerLoop);
+  }
+  requestAnimationFrame(tickerLoop);
+});
+</script>
+</body>
+</html>
